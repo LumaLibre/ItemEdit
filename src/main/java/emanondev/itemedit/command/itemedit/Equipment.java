@@ -7,6 +7,8 @@ import emanondev.itemedit.command.SubCmd;
 import emanondev.itemedit.utility.CompleteUtility;
 import emanondev.itemedit.utility.ItemUtils;
 import emanondev.itemedit.utility.TagContainer;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.Equippable;
 import lombok.extern.slf4j.Slf4j;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.ComponentBuilder;
@@ -15,6 +17,7 @@ import net.md_5.bungee.api.chat.hover.content.Text;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
 import org.bukkit.Sound;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.EntityType;
@@ -25,7 +28,12 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.components.EquippableComponent;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.*;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -196,18 +204,16 @@ public class Equipment extends SubCmd {
                 sendFailFeedbackForSub(p, alias, "shearsound");
                 return;
             }
-            ItemMeta meta = ItemUtils.getMeta(item);
-            EquippableComponent comp = meta.getEquippable();
             Sound value = args.length == 2 ? null : Aliases.SOUND.convertAlias(args[2]);
             if (args.length == 3 && value == null) {
                 onWrongAlias("wrong-sound", p, Aliases.SOUND);
                 sendFailFeedbackForSub(p, alias, "shearsound");
                 return;
             }
-            comp.setShearingSound(value);
-            meta.setEquippable(comp);
-            item.setItemMeta(meta);
-            item.setItemMeta(meta);
+            item.setData(DataComponentTypes.EQUIPPABLE, toBuilder(item.getData(DataComponentTypes.EQUIPPABLE))
+                    .shearSound(Registry.SOUNDS.getKey(value))
+                    .build());
+
             if (value != null) {
                 sendFeedbackForSub(p, "shearsound", "%value%", args[2]);
             } else {
@@ -222,23 +228,35 @@ public class Equipment extends SubCmd {
         }
     }
 
+    private Equippable.Builder toBuilder(Equippable previous) {
+        return Equippable.equippable(previous.slot())
+                .equipSound(previous.equipSound())
+                .shearSound(previous.shearSound())
+                .allowedEntities(previous.allowedEntities())
+                .assetId(previous.assetId())
+                .canBeSheared(previous.canBeSheared())
+                .cameraOverlay(previous.cameraOverlay())
+                .damageOnHurt(previous.damageOnHurt())
+                .dispensable(previous.dispensable())
+                .swappable(previous.swappable());
+    }
+
     private void equipmentCanShear(Player p, ItemStack item, String alias, String[] args) {
         try {
             if (args.length != 2 && args.length != 3) {
                 sendFailFeedbackForSub(p, alias, "canshear");
                 return;
             }
-            ItemMeta meta = ItemUtils.getMeta(item);
-            EquippableComponent comp = meta.getEquippable();
-            Boolean value = args.length == 3 ? Aliases.BOOLEAN.convertAlias(args[2]) : (Boolean) !comp.isCanBeSheared();
+            Equippable previous = item.getData(DataComponentTypes.EQUIPPABLE);
+            Boolean value = args.length == 3 ? Aliases.BOOLEAN.convertAlias(args[2]) : (Boolean) !previous.canBeSheared();
             if (args.length == 3 && value == null) {
                 onWrongAlias("wrong-boolean", p, Aliases.BOOLEAN);
                 sendFailFeedbackForSub(p, alias, "canshear");
                 return;
             }
-            comp.setCanBeSheared(value);
-            meta.setEquippable(comp);
-            item.setItemMeta(meta);
+            item.setData(DataComponentTypes.EQUIPPABLE, toBuilder(previous)
+                    .canBeSheared(value)
+                    .build());
 
             sendFeedbackForSub(p, "canshear", "%value%", String.valueOf(value));
         } catch (NoSuchMethodError e) {

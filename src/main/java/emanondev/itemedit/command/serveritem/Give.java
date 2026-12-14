@@ -9,6 +9,11 @@ import emanondev.itemedit.command.SubCmd;
 import emanondev.itemedit.utility.CompleteUtility;
 import emanondev.itemedit.utility.InventoryUtils;
 import emanondev.itemedit.utility.ItemUtils;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.ItemLore;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -47,9 +52,20 @@ public class Give extends SubCmd {
                 ItemMeta meta = ItemUtils.getMeta(item);
                 meta.setDisplayName(UtilsString.fix(meta.getDisplayName(), target, true, "%player_name%",
                         target.getName(), "%player_uuid%", target.getUniqueId().toString()));
-                meta.setLore(UtilsString.fix(meta.getLore(), target, true, "%player_name%", target.getName(),
-                        "%player_uuid%", target.getUniqueId().toString()));
                 item.setItemMeta(meta);
+
+                List<Component> lore = item.lore();
+                if (lore != null) {
+                    item.setData(DataComponentTypes.LORE, ItemLore.lore(
+                            lore.stream()
+                                    .map(MiniMessage.miniMessage()::serialize)
+                                    .map(line -> UtilsString.fix(line, target, false, "%player_name%",
+                                            target.getName(), "%player_uuid%", target.getUniqueId().toString())
+                                    ).map(MiniMessage.miniMessage()::deserialize)
+                                    .map(line -> line.colorIfAbsent(NamedTextColor.WHITE))
+                                    .toList()
+                    ));
+                }
             }
             int given = InventoryUtils.giveAmount(target, item, amount, ItemEdit.get().getConfig()
                     .loadBoolean("serveritem.give-drops-excess", true) ?

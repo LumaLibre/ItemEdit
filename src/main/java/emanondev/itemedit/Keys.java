@@ -37,45 +37,4 @@ public class Keys {
                 VersionUtils.isVersionUpTo(1, 21, 1) ? FOOD : CONSUMABLE;
     }
 
-
-    private static class KeyRegistry<T extends Keyed> implements Registry<T> {
-        private final LinkedHashMap<NamespacedKey, T> values = new LinkedHashMap<>();
-
-        public KeyRegistry(Collection<T> collection) {
-            collection.forEach((v) -> this.values.put(v.getKey(), v));
-        }
-
-        public KeyRegistry(T... collection) {
-            for (T value : collection) {
-                this.values.put(value.getKey(), value);
-            }
-        }
-
-        @Nullable
-        @Override
-        public T get(@NotNull NamespacedKey namespacedKey) {
-            return values.get(namespacedKey);
-        }
-
-        @NotNull
-        @Override
-        public T getOrThrow(@NotNull NamespacedKey namespacedKey) {
-            if (!values.containsKey(namespacedKey)) {
-                throw new IllegalArgumentException();
-            }
-            return values.get(namespacedKey);
-        }
-
-        @NotNull
-        @Override
-        public Stream<T> stream() {
-            return StreamSupport.stream(this.spliterator(), false);
-        }
-
-        @NotNull
-        @Override
-        public Iterator<T> iterator() {
-            return values.values().iterator();
-        }
-    }
 }

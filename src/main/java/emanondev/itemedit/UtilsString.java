@@ -135,7 +135,6 @@ public final class UtilsString {
             return null;
 
         // holders
-
         if (holders != null && holders.length % 2 != 0)
             throw new IllegalArgumentException("holder without replacer");
         if (holders != null && holders.length > 0)
@@ -145,11 +144,6 @@ public final class UtilsString {
         // papi
         if (player != null && Hooks.isPAPIEnabled()) {
             text = PlaceholderAPI.setPlaceholders(player, text);
-        }
-
-        //minimessage
-        if (Hooks.hasMiniMessage()) {
-            text = Hooks.getMiniMessageUtil().fromMiniToText(text);
         }
 
         // color
